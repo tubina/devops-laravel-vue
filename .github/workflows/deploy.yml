@@ -1,0 +1,25 @@
+name: Deploy Automático no Pi 5
+
+on:
+  push:
+    branches: [ main ] # Dispara quando você envia para a main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Executar comandos no Raspberry via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.REMOTE_HOST }}
+          username: ${{ secrets.REMOTE_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            cd ~/meu-projeto-devops
+            git pull origin main
+            sudo docker compose up -d --build
+            echo "🚀 Deploy finalizado com sucesso no Raspberry Pi 5!"
